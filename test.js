@@ -625,21 +625,49 @@ document.addEventListener("DOMContentLoaded", () => {
 // ==============================
 async function connectWallet() {
   if (!window.ethereum) {
-    alert("請安裝 MetaMask");
+    alert("請先安裝 MetaMask");
     return;
   }
 
-  await window.ethereum.request({ method: "eth_requestAccounts" });
-  provider = new ethers.providers.Web3Provider(window.ethereum);
-  signer = provider.getSigner();
-  contract = new ethers.Contract(contractAddress, abi, signer);
+  try {
+    console.log("requesting accounts...");
 
-  const address = await signer.getAddress();
-  document.getElementById("wallet").innerText = "已連接：" + address;
+    const accounts = await window.ethereum.request({
+      method: "eth_requestAccounts"
+    });
 
-  await updateRoleUI();
-  await applyRoleTabs();
+    if (!accounts || accounts.length === 0) {
+      throw new Error("沒有取得帳號");
+    }
+
+    const address = accounts[0];
+
+    document.getElementById("wallet").innerText =
+      "已連接：" + address.slice(0, 6) + "..." + address.slice(-4);
+
+    // 初始化 ethers（這一步很關鍵）
+    provider = new ethers.providers.Web3Provider(window.ethereum);
+    signer = provider.getSigner();
+    contract = new ethers.Contract(
+      CONTRACT_ADDRESS,
+      CONTRACT_ABI,
+      signer
+    );
+
+    console.log("wallet connected:", address);
+
+  } catch (err) {
+    console.error("connectWallet error:", err);
+    alert("錢包連線失敗，請確認 MetaMask 狀態");
+  }
 }
+
+document.addEventListener("DOMContentLoaded", () => {
+  const btn = document.getElementById("btnConnectWallet");
+  if (btn) {
+    btn.addEventListener("click", connectWallet);
+  }
+});
 
 // ==============================
 // 角色相關（核心）
@@ -1458,5 +1486,6 @@ document.addEventListener("DOMContentLoaded", async () => {
     ?.addEventListener("click", loadOfficerHistory);
 
 });
+
 
 
