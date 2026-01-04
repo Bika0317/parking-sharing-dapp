@@ -1,0 +1,156 @@
+<!DOCTYPE html>
+<html lang="zh-TW">
+<head>
+  <meta charset="UTF-8">
+  <title>共享車位系統 ParkingSharing DApp</title>
+
+  <link rel="stylesheet" href="test.css">
+
+  <!-- 外部 JS only -->
+  <script defer src="./ethers.umd.min.js"></script>
+  <script defer src="./test.js"></script>
+
+  <style>
+    .tab-bar {
+      display: flex;
+      gap: 10px;
+      margin-bottom: 20px;
+    }
+    .tab-btn {
+      padding: 8px 16px;
+      border-radius: 8px;
+      background: #1a1d24;
+      border: 1px solid #333;
+      color: #ccc;
+      cursor: pointer;
+    }
+    .tab-btn.active {
+      background: #4c8bf5;
+      color: #fff;
+      border-color: #4c8bf5;
+    }
+  </style>
+</head>
+
+<body>
+
+<h1>🚗 共享車位系統 ParkingSharing DApp</h1>
+<p id="wallet" class="hint">錢包連線中…</p>
+
+<!-- ===== 頁籤 ===== -->
+<div class="tab-bar">
+  <button class="tab-btn active" data-tab="role">角色設定</button>
+  <button class="tab-btn" data-tab="landlord" style="display:none;">房東</button>
+  <button class="tab-btn" data-tab="tenant" style="display:none;">租客</button>
+  <button class="tab-btn" data-tab="officer" style="display:none;">管理人員</button>
+</div>
+
+<!-- ===== 角色設定 ===== -->
+<div class="tab-content" id="tab-role">
+  <div class="section">
+    <button id="btnLandlord">註冊為房東</button>
+    <button id="btnTenant">註冊為租客</button>
+    <button id="btnOfficer">註冊為管理人員</button>
+    <p id="roles">尚未取得角色資訊</p>
+  </div>
+</div>
+
+<!-- ===== 房東 ===== -->
+<div class="tab-content" id="tab-landlord" style="display:none;">
+  <h2>🏠 房東功能</h2>
+
+  <div class="section">
+    <h3>新增車位</h3>
+    <div class="form-vertical">
+      <div class="form-group">
+        <label>車位位置</label>
+        <input id="loc">
+      </div>
+
+      <div class="form-group">
+        <label>每小時租金（wei）</label>
+        <input id="rate" type="number">
+      </div>
+
+      <div class="form-group">
+        <label>車位圖片</label>
+        <input type="file" id="spotImage" accept="image/*">
+      </div>
+
+      <div class="form-group">
+        <img id="previewImage"
+             style="display:none; max-width:100%; border-radius:8px;">
+      </div>
+
+      <button id="btnRegisterSpot">新增車位</button>
+
+      <div id="registerSpotStatus" class="hint" style="margin-top:8px;"></div>
+    </div>
+  </div>
+
+  <div class="section">
+    <h3>我的車位</h3>
+    <button id="btnMySpots">查詢我的車位</button>
+    <div id="mySpotsList"></div>
+  </div>
+
+  <div class="section">
+    <h3>我的收益</h3>
+    <button id="btnMyIncome">查詢收益</button>
+    <div id="myIncome" class="hint"></div>
+  </div>
+</div>
+
+<!-- ===== 租客 ===== -->
+<div class="tab-content" id="tab-tenant" style="display:none;">
+  <h2>🚗 租客功能</h2>
+
+  <div class="section">
+    <button id="btnAvailableSpots">查詢可租用車位</button>
+    <div id="availableSpotsList"></div>
+  </div>
+
+  <div class="form-vertical">
+    <div class="form-group">
+      <label>租用車位</label>
+      <select id="rentSpotSelect"></select>
+    </div>
+
+    <div class="form-group">
+      <label>租用小時</label>
+      <input id="rentHours" type="number" min="1">
+    </div>
+
+    <div class="form-group">
+      <label>車牌號碼</label>
+      <input id="rentPlate">
+    </div>
+
+    <button id="btnRent">租用</button>
+  </div>
+
+  <div class="section">
+    <h3>目前租用</h3>
+    <button id="btnCurrentRent">查詢目前租用</button>
+    <div id="currentRentInfo" class="hint">尚未查詢</div>
+
+    <button id="btnReturnSpot"
+            class="danger-btn"
+            style="display:none; margin-top:14px;">
+      歸還車位
+    </button>
+  </div>
+</div>
+
+<!-- ===== Officer ===== -->
+<div class="tab-content" id="tab-officer" style="display:none;">
+  <h2>🛡️ 管理人員</h2>
+  <div class="section">
+    <button id="btnLoadOfficer">載入歷史紀錄</button>
+    <div id="officerLogStatus"></div>
+    <div id="officerHistoryList"></div>
+  </div>
+</div>
+
+</body>
+</html>
