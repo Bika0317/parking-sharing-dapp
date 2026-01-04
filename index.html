@@ -1,53 +1,40 @@
 <!DOCTYPE html>
 <html lang="zh-TW">
 <head>
-  <meta charset="UTF-8">
-  <title>共享車位系統｜連接錢包</title>
-
-  <link rel="stylesheet" href="test.css">
-
-  <!-- 只載入外部 JS，沒有 inline -->
-  <script defer src="./ethers.umd.min.js"></script>
-  <script defer src="./test.js"></script>
-
-  <style>
-    body {
-      display: flex;
-      justify-content: center;
-      align-items: center;
-      height: 100vh;
-    }
-    .welcome {
-      max-width: 420px;
-      text-align: center;
-    }
-    .welcome h1 {
-      margin-bottom: 16px;
-    }
-    .welcome p {
-      color: #9aa0aa;
-      margin-bottom: 28px;
-      line-height: 1.6;
-    }
-  </style>
+  <meta charset="UTF-8" />
+  <title>共享車位系統</title>
+  <link rel="stylesheet" href="test.css" />
+  <script src="ethers.umd.min.js"></script>
 </head>
-
 <body>
 
-  <div class="section welcome">
-    <h1>🚗 共享車位系統</h1>
+<div class="center-card">
+  <h1>🚗 共享車位系統</h1>
+  <p>請先連接錢包以進入系統</p>
+  <button id="btnConnectWallet">連接 MetaMask</button>
+</div>
 
-    <p>
-      去中心化車位租賃平台<br>
-      請先連接錢包以進入系統
-    </p>
+<script>
+document.getElementById("btnConnectWallet").addEventListener("click", async () => {
+  if (!window.ethereum) {
+    alert("請先安裝 MetaMask");
+    return;
+  }
 
-    <button id="btnConnectWallet">連接 MetaMask</button>
+  try {
+    const accounts = await window.ethereum.request({
+      method: "eth_requestAccounts"
+    });
 
-    <div id="wallet" class="hint" style="margin-top:12px;">
-      尚未連接
-    </div>
-  </div>
+    localStorage.setItem("walletConnected", "true");
+    localStorage.setItem("walletAddress", accounts[0]);
+
+    window.location.href = "test.html";
+  } catch (err) {
+    alert("錢包連線被取消");
+  }
+});
+</script>
 
 </body>
 </html>
